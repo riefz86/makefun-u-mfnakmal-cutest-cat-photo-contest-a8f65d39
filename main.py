@@ -21,7 +21,14 @@ def main() -> None:
     # invalid picture.
     with open(SRC, "rb") as f:
         head = f.read(8)
+        ihdr = f.read(25)
     assert head == b"\x89PNG\r\n\x1a\n", "entry.png is not a PNG"
+    assert ihdr[4:8] == b"IHDR", "entry.png has no IHDR chunk"
+    width = int.from_bytes(ihdr[8:12], "big")
+    height = int.from_bytes(ihdr[12:16], "big")
+    assert width <= 1024 and height <= 1024, (
+        f"entry.png is {width}x{height}, over 1024x1024"
+    )
     size = os.path.getsize(SRC)
     assert size <= MAX_BYTES, f"entry.png is {size} bytes, over 1 MiB"
     out_dir = "/output"
